@@ -188,6 +188,38 @@ main { padding: 34px 0 80px; }
   padding: 0 28px;
 }
 .panel.is-active { display: block; animation: fadeUp .28s ease both; }
+
+/* 予算案アップデートのお知らせ */
+.update-banner-wrap {
+  max-width: 1180px;
+  margin: 0 auto 22px;
+  padding: 0 28px;
+}
+.update-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+}
+.update-banner-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #4338ca;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.update-banner-body strong { display: block; font-size: 12.5px; color: #1e1b4b; line-height: 1.55; }
+.update-banner-body p { margin-top: 3px; font-size: 11px; line-height: 1.7; color: #3730a3; }
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -928,6 +960,8 @@ select {
 .status-open { color: var(--green) !important; }
 .status-closing { color: var(--accent-600) !important; }
 .status-anytime { color: var(--slate-600) !important; }
+.status-plan { color: #4338ca !important; }
+.status-closed { color: var(--slate-400) !important; }
 
 .scheme-deadline {
   display: flex;
@@ -972,6 +1006,21 @@ select {
   font-weight: 900;
   display: grid;
   place-items: center;
+}
+.scheme-notes { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.scheme-notes li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: var(--slate-600);
+}
+.scheme-notes li::before {
+  content: "・";
+  position: absolute;
+  left: 0; top: 0;
+  color: var(--slate-400);
+  font-weight: 900;
 }
 .scheme-reasons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
 .reason-chip {
@@ -1456,6 +1505,8 @@ select {
   body { font-size: 14px; }
   .header-inner { padding: 22px 18px 0; }
   .panel { padding: 0 16px; }
+  .update-banner-wrap { padding: 0 16px; }
+  .update-banner { flex-direction: column; gap: 6px; }
   .brand-text h1 { font-size: 20px; }
   .brand-kicker { font-size: 10.5px; }
   .brand-mark { width: 42px; height: 42px; }
@@ -1503,7 +1554,7 @@ select {
   body { background: #fff; font-size: 11pt; }
   .app-header, .site-footer, .panel-head, .draft-controls,
   .draft-toolbar, .draft-empty, .condition-bar, .form-actions,
-  .toast, .no-print { display: none !important; }
+  .update-banner-wrap, .toast, .no-print { display: none !important; }
   main { padding: 0; }
   .panel { display: none !important; padding: 0; max-width: none; }
   .panel.is-active { display: block !important; }
