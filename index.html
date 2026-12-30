@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>建設業向け AIツール導入の補助金・助成金診断＆申請書ドラフト｜2026年度・令和9年度予算案反映</title>
-<meta name="description" content="建築・建設会社へのAIツール導入提案ツール。導入したいAIツールと会社規模から、使える補助金・助成金と最大受給見込額をその場で試算し、申請書ドラフトまで作成します。">
+<title>建設・運送・製造・金融などの現場向け AIツール導入の補助金・助成金診断＆申請書ドラフト｜2026年度・令和9年度予算案反映</title>
+<meta name="description" content="建設・運送・製造・金融などの現場向けのAIツール導入提案ツール（FDE対応）。業種・会社規模と導入したいAIツールから、使える補助金・助成金と最大受給見込額をその場で試算し、申請書ドラフトまで作成します。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23d97706'/%3E%3Cpath d='M11 37V21l7-4.5 7 4.5v16' fill='none' stroke='%230f2342' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M28 37V17h9v20' fill='%230f2342'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -26,7 +26,7 @@
           </svg>
         </span>
         <div class="brand-text">
-          <p class="brand-kicker">建築・建設会社へのAIツール導入提案に</p>
+          <p class="brand-kicker">建設・運送・製造・金融などの現場向け（FDE対応）</p>
           <h1>AIツール導入の <span>補助金・助成金診断</span></h1>
         </div>
       </div>
@@ -37,7 +37,7 @@
     </div>
 
     <p class="header-lead">
-      営業先の建設会社の規模と「導入したいAIツール」を選ぶだけで、使える補助金・助成金と最大受給見込額をその場で試算。
+      営業先の業種・規模と「導入したいAIツール」を選ぶだけで、使える補助金・助成金と最大受給見込額をその場で試算。
       提案書として見せたまま、申請書・事業計画書のドラフトまで作成できます。
     </p>
 
@@ -71,7 +71,7 @@
       <div>
         <p class="eyebrow">STEP 1 / 2 ・ 営業先でのヒアリング〜その場で試算</p>
         <h2>AIツール導入に使える制度を、30秒で診断</h2>
-        <p class="sub">建設業の規模・資本金と、導入したいAIツールから、令和8年度制度と令和9年度予算案の主要6制度を判定します。</p>
+        <p class="sub">業種・規模・資本金と、導入したいAIツールから、令和8年度制度と令和9年度予算案の主要6制度を判定します。</p>
       </div>
       <div class="panel-note">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -90,13 +90,32 @@
               <input type="text" id="company" name="company" placeholder="例：丸山建設株式会社" autocomplete="organization">
             </label>
             <label class="field">
-              <span class="field-label">建設業種</span>
+              <span class="field-label">業種</span>
               <select id="industry" name="industry">
-                <option value="general">総合建設・建築一式</option>
-                <option value="komuten">工務店・リフォーム</option>
-                <option value="equipment">電気・管・設備工事</option>
-                <option value="finishing">塗装・内装・外装</option>
-                <option value="civil">土木・解体</option>
+                <optgroup label="建設業">
+                  <option value="general">総合建設・建築一式</option>
+                  <option value="komuten">工務店・リフォーム</option>
+                  <option value="equipment">電気・管・設備工事</option>
+                  <option value="finishing">塗装・内装・外装</option>
+                  <option value="civil">土木・解体</option>
+                  <option value="steel">鉄骨積算・BIM</option>
+                  <option value="rebar">鉄筋・専門工事</option>
+                </optgroup>
+                <optgroup label="運送・物流業">
+                  <option value="truck">一般貨物・トラック運送</option>
+                  <option value="delivery">配送・ラストワンマイル</option>
+                </optgroup>
+                <optgroup label="製造業・工場">
+                  <option value="food">食品・加工</option>
+                  <option value="parts">部品・機械加工</option>
+                </optgroup>
+                <optgroup label="金融業">
+                  <option value="insurance">保険</option>
+                  <option value="securities">証券・仲介</option>
+                </optgroup>
+                <optgroup label="その他">
+                  <option value="other">その他</option>
+                </optgroup>
               </select>
             </label>
           </div>
@@ -118,7 +137,7 @@
                 <label><input type="radio" name="capital" value="yes" checked><span>はい（中小企業）</span></label>
                 <label><input type="radio" name="capital" value="no"><span>いいえ</span></label>
               </div>
-              <span class="field-hint">建設業は資本金3億円以下、または従業員300人以下で中小企業に該当します。</span>
+              <span class="field-hint" id="capital-hint">建設・製造・運送業は、資本金3億円以下または従業員300人以下で中小企業に該当します（中小企業基本法）。</span>
             </div>
           </div>
         </fieldset>
@@ -135,6 +154,7 @@
               <span class="ai-body">
                 <span class="ai-title">AI見積・積算自動化</span>
                 <span class="ai-desc">図面・過去実績から数量と単価を自動算出。見積の属人化を解消</span>
+                <span class="ai-type is-custom">オーダーメイド／専門実装系</span>
               </span>
               <span class="ai-check" aria-hidden="true"></span>
             </label>
@@ -146,6 +166,7 @@
               <span class="ai-body">
                 <span class="ai-title">AI施工管理・工程最適化</span>
                 <span class="ai-desc">工程表の自動調整、写真・日報のAI整理、進捗の見える化</span>
+                <span class="ai-type is-custom">オーダーメイド／専門実装系</span>
               </span>
               <span class="ai-check" aria-hidden="true"></span>
             </label>
@@ -157,6 +178,7 @@
               <span class="ai-body">
                 <span class="ai-title">図面・書類OCR／AI作成</span>
                 <span class="ai-desc">図面PDFの読み取り、契約・安全書類・報告書の自動作成</span>
+                <span class="ai-type is-package">パッケージ／定型業務系</span>
               </span>
               <span class="ai-check" aria-hidden="true"></span>
             </label>
@@ -168,6 +190,7 @@
               <span class="ai-body">
                 <span class="ai-title">現場問い合わせ・バックオフィスAI</span>
                 <span class="ai-desc">AIチャットボット、勤怠・経費・問い合わせ対応の自動化</span>
+                <span class="ai-type is-package">パッケージ／定型業務系</span>
               </span>
               <span class="ai-check" aria-hidden="true"></span>
             </label>
@@ -179,6 +202,91 @@
               <span class="ai-body">
                 <span class="ai-title">AI活用研修セット</span>
                 <span class="ai-desc">ツール操作研修＋業務定着支援。人材開発支援助成金の対象</span>
+                <span class="ai-type is-training">研修</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="inspect">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.5 13l2.2 2.2 4.3-4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">検査・品質チェック自動化</span>
+                <span class="ai-desc">現場検査・品質チェックの記録と帳票を自動作成。転記ミスと確認工数を削減</span>
+                <span class="ai-type is-custom">オーダーメイド／専門実装系</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="bim">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">鉄骨積算・BIM自動生成／連携</span>
+                <span class="ai-desc">鉄骨などの積算自動化とBIMモデルの自動生成・連携。設計から見積・施工まで一貫</span>
+                <span class="ai-type is-custom">オーダーメイド／専門実装系</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="rebar">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 8h16M4 12h16M4 16h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="1.7"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">鉄筋加工・施工自動システム</span>
+                <span class="ai-desc">鉄筋の加工計画・施工段取り・出来形管理を自動化。現場特化のカスタム開発</span>
+                <span class="ai-type is-custom">オーダーメイド／専門実装系</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="delivery">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h11v10H3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="18" r="1.8" stroke="currentColor" stroke-width="1.7"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">配送管理システム（配車・ルート・動態管理）</span>
+                <span class="ai-desc">配車計画、ルート最適化、運行状況のリアルタイム可視化</span>
+                <span class="ai-type is-package">パッケージ／定型業務系</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="voucher">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">伝票処理・受発注システム（OCR・自動化）</span>
+                <span class="ai-desc">紙・FAXの伝票をOCRで読み取り、受発注処理を自動化</span>
+                <span class="ai-type is-package">パッケージ／定型業務系</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="billing">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">発注・請求・経理システム自動化</span>
+                <span class="ai-desc">発注・請求書発行・仕訳連携まで定型業務を一括デジタル化</span>
+                <span class="ai-type is-package">パッケージ／定型業務系</span>
+              </span>
+              <span class="ai-check" aria-hidden="true"></span>
+            </label>
+            <label class="ai-card">
+              <input type="checkbox" name="aitool" value="crm">
+              <span class="ai-icon">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.5 9.5h4M18.5 7.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <span class="ai-body">
+                <span class="ai-title">顧客管理（CRM）・営業支援システム</span>
+                <span class="ai-desc">顧客情報・商談履歴を一元管理し、営業活動を定着</span>
+                <span class="ai-type is-package">パッケージ／定型業務系</span>
               </span>
               <span class="ai-check" aria-hidden="true"></span>
             </label>
@@ -204,7 +312,7 @@
                 <button type="button" data-cost="800">800万円</button>
                 <button type="button" data-cost="1200">1,200万円</button>
               </div>
-              <p class="preset-note">AI見積＋施工管理＋研修のパッケージなら300〜800万円が目安です。</p>
+              <p class="preset-note">AIツール＋初期設定＋研修のパッケージなら300〜800万円が目安です。</p>
             </div>
           </div>
 
@@ -215,7 +323,7 @@
                 <input type="number" id="people" name="people" value="12" min="1" max="300" inputmode="numeric">
                 <span>人</span>
               </span>
-              <span class="field-hint">AIツールを使う現場監督・事務・職人、研修を受ける人数</span>
+              <span class="field-hint">AIツールを使う従業員・研修を受ける人数</span>
             </label>
             <div class="field">
               <span class="field-label">GビズIDプライムの取得状況</span>
@@ -236,7 +344,7 @@
               <span class="theme-icon">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6 20V11l6-4 6 4v9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7V3l4 2-4 2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
               </span>
-              <span class="theme-body"><strong>省力化機械・ICT</strong><small>ICT測量機、ドローン、省力化建機</small></span>
+              <span class="theme-body"><strong>省力化機械・ICT</strong><small>省力化設備、ドローン、ロボット等</small></span>
               <span class="theme-check" aria-hidden="true"></span>
             </label>
             <label class="theme-card">
@@ -244,7 +352,7 @@
               <span class="theme-icon">
                 <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 11l2 2 3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-              <span class="theme-body"><strong>職人・事務の正社員化</strong><small>有期・パートから正規雇用へ</small></span>
+              <span class="theme-body"><strong>正社員化・処遇改善</strong><small>有期・パートから正規雇用へ</small></span>
               <span class="theme-check" aria-hidden="true"></span>
             </label>
             <label class="theme-card">
@@ -263,7 +371,7 @@
               <span class="theme-body"><strong>賃上げ・働き方改革</strong><small>最低賃金引上げ、36協定、週休二日</small></span>
               <span class="theme-check" aria-hidden="true"></span>
             </label>
-            <label class="theme-card">
+            <label class="theme-card" data-construction-only>
               <input type="checkbox" name="theme" value="ccus">
               <span class="theme-icon">
                 <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="11" r="2" stroke="currentColor" stroke-width="1.7"/><path d="M6 16c.5-1.7 1.6-2.5 3-2.5s2.5.8 3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15 9.5h3.5M15 12.5h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -340,6 +448,8 @@
           </div>
         </div>
 
+        <div class="tool-fit" id="tool-fit" hidden></div>
+
         <div class="summary-caution">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.3" r="1.1" fill="currentColor"/></svg>
           <div>
@@ -357,6 +467,8 @@
         <p>適合度の高い順。カードのボタンから、その制度の申請書ドラフト作成に進めます。</p>
       </div>
       <div class="result-list" id="result-list"></div>
+
+      <p class="industry-note" id="industry-note" hidden></p>
 
       <div class="support-block" id="support-block" hidden>
         <div class="results-head support-head">
@@ -404,12 +516,12 @@
 
         <label class="field">
           <span class="field-label">導入したいAIツール・システム</span>
-          <textarea id="plan-content" rows="3" placeholder="例：AI搭載の積算ソフト、AI施工管理クラウド、タブレット端末、AI活用研修"></textarea>
+          <textarea id="plan-content" rows="3" placeholder="例：AI搭載の積算ソフト、AI施工管理クラウド、配送管理システム、伝票OCR、顧客管理（CRM）、AI活用研修"></textarea>
         </label>
 
         <label class="field">
           <span class="field-label">現場の具体的な課題</span>
-          <textarea id="plan-issues" rows="4" placeholder="例：見積作成がベテラン1人に集中し、繁忙期は月40時間の残業。日報・写真整理に現場監督の時間が取られている。"></textarea>
+          <textarea id="plan-issues" rows="4" placeholder="例：定型業務がベテラン1人に集中し、繁忙期は月40時間の残業。書類・伝票整理に担当者の時間が取られている。"></textarea>
         </label>
 
         <label class="field">
@@ -423,7 +535,7 @@
             OpenAI APIキーでAI生成を拡張（任意）
           </summary>
           <div class="api-body">
-            <p class="api-note">未入力の場合は、建設業特化の内蔵テンプレートでドラフトを生成します。キーはブラウザ内でのみ使用され、保存されません。</p>
+            <p class="api-note">未入力の場合は、業種別の内蔵テンプレートでドラフトを生成します。キーはブラウザ内でのみ使用され、保存されません。</p>
             <label class="field">
               <span class="field-label">APIキー</span>
               <input type="password" id="api-key" placeholder="sk-..." autocomplete="off" spellcheck="false">
@@ -462,7 +574,7 @@
           <p>左の条件を確認して「ドラフトを生成する」を押してください。AIツール導入の概要、現状の課題、取組内容、定量目標、必要書類チェックリストとスケジュールまでを一括で作成します。</p>
           <ul class="empty-points">
             <li><span>1</span>事業計画名・申請概要</li>
-            <li><span>2</span>現状の課題と目的（2024年問題に対応）</li>
+            <li><span>2</span>現状の課題と目的（人手不足・時間外労働規制に対応）</li>
             <li><span>3</span>AIツール導入の具体的内容</li>
             <li><span>4</span>削減時間・生産性の定量目標</li>
             <li><span>5</span>必要書類と実行スケジュール</li>
@@ -499,7 +611,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <strong>建築・建設会社向け AIツール導入 補助金・助成金診断</strong>
+      <strong>建設・運送・製造・金融などの現場向け AIツール導入 補助金・助成金診断（FDE対応）</strong>
       <p>制度データ基準日：2026年12月30日（令和8年度制度＋令和9年度当初予算案）。令和9年度は2026年12月25日閣議決定・12月28日公表の中小企業庁資料（ミラサポplus令和9年度チラシ等）および厚生労働省令和9年度予算案資料に基づく国会成立前の予算案で、金額・要件は変更される場合があります。申請前に必ず最新の公募要領をご確認ください。</p>
     </div>
     <div class="footer-links">

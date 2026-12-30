@@ -1,5 +1,5 @@
 /* ============================================================
-   建設業向け AIツール導入 補助金・助成金 診断＆ドラフト
+   建設・運送・製造・金融などの現場向け AIツール導入 補助金・助成金 診断＆ドラフト
    Vanilla JS / no external dependencies
    ============================================================ */
 (function () {
@@ -59,41 +59,176 @@
     komuten: '工務店・リフォーム',
     equipment: '電気・管・設備工事',
     finishing: '塗装・内装・外装',
-    civil: '土木・解体'
+    civil: '土木・解体',
+    steel: '鉄骨積算・BIM',
+    rebar: '鉄筋・専門工事',
+    truck: '一般貨物・トラック運送',
+    delivery: '配送・ラストワンマイル',
+    food: '食品・加工',
+    parts: '部品・機械加工',
+    insurance: '保険',
+    securities: '証券・仲介',
+    other: 'その他'
+  };
+
+  const INDUSTRY_GROUP_OF = {
+    general: 'construction', komuten: 'construction', equipment: 'construction', finishing: 'construction',
+    civil: 'construction', steel: 'construction', rebar: 'construction',
+    truck: 'transport', delivery: 'transport',
+    food: 'manufacturing', parts: 'manufacturing',
+    insurance: 'finance', securities: 'finance',
+    other: 'other'
+  };
+
+  const INDUSTRY_GROUPS = {
+    construction: {
+      label: '建設業', exampleLabel: '建設業での活用例',
+      capitalHint: '建設・製造・運送業は、資本金3億円以下または従業員300人以下で中小企業に該当します（中小企業基本法）。',
+      workers: '現場監督・事務・職人',
+      work: '見積・積算、施工管理、書類作成',
+      issueLead: '建設業では2024年4月から時間外労働の上限規制が適用され、原則として月45時間・年360時間を超える時間外労働ができなくなりました。加えて、職人の高齢化と担い手不足、資材価格・労務単価の上昇、週休二日制への対応により、従来の人手と長時間労働に依存した施工体制の維持は難しくなっています。',
+      overtimeNote: '2024年問題の上限規制に対応',
+      closing: '2024年問題への対応と、地域の建設業を支える持続可能な経営基盤の構築を目的とします。',
+      promptContext: '2024年問題、人手不足、原価高騰、週休二日、賃上げ'
+    },
+    transport: {
+      label: '運送・物流業', exampleLabel: '運送・物流業での活用例',
+      capitalHint: '建設・製造・運送業は、資本金3億円以下または従業員300人以下で中小企業に該当します（中小企業基本法）。',
+      workers: 'ドライバー・運行管理・事務',
+      work: '配車・運行管理、伝票処理、請求事務',
+      issueLead: '運送業では2024年4月から時間外労働の上限規制が適用され（年960時間が上限）、ドライバー不足と「2024年問題」への対応、燃料費・人件費の上昇への対応が課題となっています。配車計画や伝票処理が経験と電話・Excelに依存し、現場と事務の負担が増えています。',
+      overtimeNote: '2024年問題（年960時間上限）に対応',
+      closing: '2024年問題への対応と、安定した輸送力・働きやすい職場環境の確保を目的とします。',
+      promptContext: '2024年問題（時間外労働の上限規制）、ドライバー不足、働き方改革、賃上げ'
+    },
+    manufacturing: {
+      label: '製造業・工場', exampleLabel: '製造業・工場での活用例',
+      capitalHint: '建設・製造・運送業は、資本金3億円以下または従業員300人以下で中小企業に該当します（中小企業基本法）。',
+      workers: '工場作業員・品質管理・事務',
+      work: '発注・在庫管理、品質検査、請求・経理',
+      issueLead: '製造業では、人手不足と熟練技術者の高齢化、原材料費・エネルギー費の高騰、品質管理や受発注事務の負担増への対応が課題となっています。受発注・請求・検査記録の多くが紙とExcelで管理され、転記ミスと締め作業の工数が生じています。',
+      overtimeNote: '時間外労働の上限規制への対応と業務平準化',
+      closing: '人手不足への対応と、持続可能な生産体制・働きやすい職場環境の構築を目的とします。',
+      promptContext: '人手不足、熟練技能者の高齢化、原材料費高騰、省力化、賃上げ'
+    },
+    finance: {
+      label: '金融業', exampleLabel: '金融業での活用例',
+      capitalHint: '金融業は資本金3億円以下・従業員300人以下が中小企業の基準ですが、補助制度によっては対象外となる場合があります。要件は各公募要領で確認してください。',
+      workers: '営業・事務・窓口',
+      work: '顧客管理、契約・書類作成、問い合わせ対応',
+      issueLead: '金融業では、事務の効率化と顧客対応の高度化、規制・コンプライアンス対応の負担増、働き方改革への対応が課題となっています。顧客情報や対応履歴が個人・部署ごとに分散し、同じ説明や確認作業が繰り返され、事務工数が膨らんでいます。',
+      overtimeNote: '働き方改革・業務の平準化',
+      closing: '事務の効率化と、顧客対応の質の向上および働き方改革を目的とします。',
+      promptContext: '事務効率化、顧客対応の高度化、コンプライアンス、働き方改革、賃上げ'
+    },
+    other: {
+      label: 'その他', exampleLabel: '活用例',
+      capitalHint: '業種により基準が異なります（卸売業：資本金1億円・100人、サービス業：5,000万円・100人、小売業：5,000万円・50人）。診断は入力内容に基づく概算です。',
+      workers: '従業員・事務',
+      work: '定型事務、顧客管理、書類作成',
+      issueLead: '人手不足と業務の属人化により、定型事務や顧客対応に多くの時間が取られ、本来の業務に使える時間が限られています。紙とExcelによる二重管理と転記作業が、長時間労働と事務ミスの原因になっています。',
+      overtimeNote: '働き方改革・時間外労働の削減',
+      closing: '業務の効率化と、従業員が働きやすい職場環境の構築を目的とします。',
+      promptContext: '人手不足、業務効率化、働き方改革、賃上げ'
+    }
+  };
+
+  function industryGroup(id) {
+    return INDUSTRY_GROUP_OF[id] || 'other';
+  }
+  function isConstruction(s) {
+    return industryGroup(s.industry) === 'construction';
+  }
+  function groupOf(s) {
+    return INDUSTRY_GROUPS[industryGroup(s.industry)] || INDUSTRY_GROUPS.other;
+  }
+
+  const TOOL_TYPES = {
+    package: { label: 'パッケージ／定型業務系', badge: 'パッケージ型', css: 'is-package', scheme: 'digital', schemeName: 'AX実装・デジタル化投資補助金', memo: 'ツール登録してパッケージ化しやすい／クラウド利用料（最大2年分）も対象' },
+    custom: { label: 'オーダーメイド／専門実装系', badge: 'オーダーメイド型', css: 'is-custom', scheme: 'labor', schemeName: '省力化投資補助金（一般型）', memo: '現場特化のカスタム自動化と相性が良い／単価50万円以上の設備投資が対象' },
+    training: { label: '研修', badge: '研修', css: 'is-training', scheme: 'training', schemeName: '人材開発支援助成金', memo: '研修を切り出して人材開発支援助成金と組み合わせ' }
   };
 
   const AI_TOOLS = [
     {
-      id: 'estimate', label: 'AI見積・積算自動化',
+      id: 'estimate', type: 'custom', short: '見積・積算', label: 'AI見積・積算自動化',
       bullet: 'AI見積・積算システム：図面情報と過去の単価実績から数量・単価を自動算出し、見積作成の時間と属人化を解消する。',
       issue: '見積作成がベテラン1人に集中し、繁忙期には月40時間を超える残業が発生している。過去の単価実績が個人の経験に依存し、若手が独力で見積を組めない。'
     },
     {
-      id: 'site', label: 'AI施工管理・工程最適化',
+      id: 'site', type: 'custom', short: '施工管理', label: 'AI施工管理・工程最適化',
       bullet: 'AI施工管理・工程最適化システム：工程表の自動調整、現場写真・日報のAI整理、進捗の見える化を行い、現場監督の事務負担を軽減する。',
       issue: '工程調整が電話とExcelに依存し、現場監督が資料作成に追われている。日報・写真の整理に1日1時間以上を要し、本来の施工管理に使える時間が確保できていない。'
     },
     {
-      id: 'ocr', label: '図面・書類OCR／AI作成',
+      id: 'ocr', type: 'package', short: '書類作成', label: '図面・書類OCR／AI作成',
       bullet: '図面・書類OCR／AI作成：図面PDFの読み取り、契約書・安全書類・報告書の下書き自動生成により、作成と確認の手戻りを減らす。',
-      issue: '契約書・安全書類・報告書の作成が事務職員に集中し、現場ごとの書式の違いによる手戻りが多い。'
+      issue: '契約書・安全書類・報告書の作成が事務職員に集中し、書式の違いによる手戻りが多い。'
     },
     {
-      id: 'office', label: '現場問い合わせ・バックオフィスAI',
+      id: 'office', type: 'package', short: '問い合わせ対応', label: '現場問い合わせ・バックオフィスAI',
       bullet: '現場問い合わせ・バックオフィスAI：AIチャットボットによる一次対応、勤怠・経費処理の自動化により、間接業務を削減する。',
       issue: '現場からの問い合わせが特定の担当者に集中し、勤怠・経費処理も紙とExcelの二重管理になっている。'
     },
     {
-      id: 'training', label: 'AI活用研修セット',
+      id: 'training', type: 'training', short: '', label: 'AI活用研修セット',
       bullet: 'AI活用研修セット：全対象者にツール操作研修と業務定着支援を実施し、導入後も使われ続ける状態をつくる。',
       issue: 'AIツールを導入しても操作できる人材が限られ、定着しないまま利用されなくなる懸念がある。'
+    },
+    {
+      id: 'inspect', type: 'custom', short: '検査・品質管理', label: '検査・品質チェック自動化',
+      bullet: '検査・品質チェック自動化：現場検査の記録、写真整理、品質帳票の作成を自動化し、検査工数と転記ミスを削減する。',
+      issue: '現場検査の記録と品質帳票の作成が特定の担当者に依存し、転記ミスと確認の手戻りが発生している。'
+    },
+    {
+      id: 'bim', type: 'custom', short: '鉄骨積算・BIM', label: '鉄骨積算・BIM自動生成／連携',
+      bullet: '鉄骨積算・BIM自動生成／連携：鉄骨などの数量積算を自動化し、BIMモデルの生成・連携で設計・見積・施工の情報を一貫させる。',
+      issue: '鉄骨を中心に積算と図面作成が専門担当者に集中し、設計変更のたびに手作業の修正が発生している。'
+    },
+    {
+      id: 'rebar', type: 'custom', short: '鉄筋加工・施工', label: '鉄筋加工・施工自動システム',
+      bullet: '鉄筋加工・施工自動システム：鉄筋の加工計画、施工段取り、出来形管理を自動化し、加工・組立の手配と検査工数を削減する。',
+      issue: '鉄筋の加工計画と施工段取りが経験則に依存し、現場ごとの手配と検査に多くの工数を要している。'
+    },
+    {
+      id: 'delivery', type: 'package', short: '配送管理', label: '配送管理システム（配車・ルート・動態管理）',
+      bullet: '配送管理システム：配車計画、ルート最適化、車両・荷物の動態管理をクラウドで一元化し、運行管理とドライバー対応の負担を軽減する。',
+      issue: '配車計画がベテランの経験と電話・Excelに依存し、ルートの偏りや無駄な待機時間が発生している。'
+    },
+    {
+      id: 'voucher', type: 'package', short: '伝票処理', label: '伝票処理・受発注システム（OCR・自動化）',
+      bullet: '伝票処理・受発注システム：紙・FAXの伝票をOCRで読み取り、受発注データの登録と突合を自動化して、入力・確認の工数を削減する。',
+      issue: '紙やFAXで届く伝票の入力・突合が事務職員に集中し、繁忙期の処理遅延と入力ミスが発生している。'
+    },
+    {
+      id: 'billing', type: 'package', short: '発注・請求', label: '発注・請求・経理システム自動化',
+      bullet: '発注・請求・経理システム自動化：発注書作成、請求書の発行・取り込み、会計ソフトへの仕訳連携を自動化し、経理・事務の締め作業を効率化する。',
+      issue: '発注・請求・入金確認をExcelと紙で二重管理しており、月末の締め作業に多くの時間を要している。'
+    },
+    {
+      id: 'crm', type: 'package', short: '顧客管理', label: '顧客管理（CRM）・営業支援システム',
+      bullet: '顧客管理（CRM）・営業支援システム：顧客情報、商談履歴、対応状況をクラウドで一元管理し、営業担当の属人化を解消して成約率と対応品質を高める。',
+      issue: '顧客情報と商談履歴が個人の手帳やExcelに分散し、担当者不在時に同じ説明を繰り返すことがある。'
     }
   ];
+
+  function toolById(id) {
+    for (let i = 0; i < AI_TOOLS.length; i++) if (AI_TOOLS[i].id === id) return AI_TOOLS[i];
+    return null;
+  }
+  function toolTypeSummary(s) {
+    const out = { package: [], custom: [], training: [] };
+    (s.aiTools || []).forEach(id => {
+      const t = toolById(id);
+      if (t && out[t.type]) out[t.type].push(t);
+    });
+    return out;
+  }
 
   const THEME_LABELS = {
     ai: 'AIツール導入',
     labor: '省力化機械・ICT',
-    regular: '職人・事務の正社員化',
+    regular: '正社員化・処遇改善',
     training: '資格・技能研修',
     wage: '賃上げ・働き方改革',
     ccus: 'CCUS導入'
@@ -113,6 +248,13 @@
     if (s.aiTools.includes('site')) h = Math.max(h, 10);
     if (s.aiTools.includes('ocr')) h = Math.max(h, 6);
     if (s.aiTools.includes('office')) h = Math.max(h, 5);
+    if (s.aiTools.includes('inspect')) h = Math.max(h, 8);
+    if (s.aiTools.includes('bim')) h = Math.max(h, 8);
+    if (s.aiTools.includes('rebar')) h = Math.max(h, 8);
+    if (s.aiTools.includes('delivery')) h = Math.max(h, 6);
+    if (s.aiTools.includes('voucher')) h = Math.max(h, 6);
+    if (s.aiTools.includes('billing')) h = Math.max(h, 5);
+    if (s.aiTools.includes('crm')) h = Math.max(h, 5);
     if (s.themes.includes('labor')) h = Math.max(h, 10);
     if (s.themes.includes('training')) h = Math.max(h, 3);
     if (s.themes.includes('wage')) h = Math.max(h, 5);
@@ -135,7 +277,7 @@
       deadline: '令和9年度予算成立後、準備が整い次第速やかに公募開始（日程未定）／現行2026年度は2027年1月7日（木）17:00（8次締切）',
       status: '予算案（成立前）', statusTone: 'plan',
       desc: 'AIを含むITツール（ソフトウェア・サービス）の導入費用を支援（旧：デジタル化・AI導入補助金）。令和9年度予算案の枠は、①AX実装・デジタル化投資枠（生産性の向上に資するITツールの導入費用。クラウド利用料は最大2年分、保守運用等の導入関連費用も対象）②複数者連携枠（10者以上の中小企業・小規模事業者等が連携したインボイス対応・キャッシュレス決済導入等の取組。事務費・専門家経費も対象）③セキュリティ対策推進枠（IPA公表「サイバーセキュリティお助け隊サービスリスト」の利用料）④インボイス・消費税対策推進枠（インボイス対応類型・電子取引類型・スマートレジ類型・POSレジ類型）の4枠です。',
-      example: 'AI見積・積算で見積作成を半減、AI施工管理で日報・写真・工程を一元化。クラウド利用料（最大2年分）と保守運用等の導入関連費用も対象。スマートレジ類型・POSレジ類型は令和9年度も継続します。',
+      example: '発注・請求・伝票処理・顧客管理・配送管理などのパッケージ系ツールや、検査・品質チェック・積算・BIM連携などのツール部分を導入。クラウド利用料（最大2年分）と保守運用等の導入関連費用も対象。スマートレジ類型・POSレジ類型は令和9年度も継続します。',
       fine: 'IT導入支援事業者との共同申請。GビズIDプライムとSECURITY ACTIONの宣言が必要（現行制度の要件）。',
       notes: [
         '令和9年度予算案（2026年12月25日閣議決定）に799億円で計上。国会成立前のため、金額・要件は変更される場合があります',
@@ -143,7 +285,10 @@
         '枠ごとの上限額・賃上げ要件・対象ITツール等はチラシに記載がなく、公募要領の公表待ちです',
         'セキュリティ対策推進枠は、2027年3月開始予定のSCS評価制度に対応する「サイバーセキュリティお助け隊サービス」の新たな類型等を追加予定',
         '現行「デジタル化・AI導入補助金2026」：通常枠・インボイス枠・複数者連携枠は2027年1月7日（木）17:00（8次締切）、セキュリティ対策推進枠は2027年3月4日まで、スマートレジ類型・POSレジ類型は2027年1月15日〜3月31日',
-        '交付決定前の発注・契約は対象外（現行制度）'
+        '交付決定前の発注・契約は対象外（現行制度）',
+        'パッケージ・定型業務系（発注・請求・伝票・顧客管理・配送管理など）は、IT導入支援事業者の登録ツールと組み合わせやすく高相性',
+        'FDE（Forward Deployed Engineer）の人月・準委任コンサルティング単体は補助対象外になりやすい。AIツール・クラウド利用料・初期設定等の対象経費として計上する',
+        '研修を切り出して人材開発支援助成金とセットで申請しやすい'
       ],
       evaluate: function (s) {
         const ai = s.themes.includes('ai');
@@ -162,6 +307,13 @@
         else if (s.gbiz === 'unknown') { score += 7; reasons.push('GビズIDは取得状況を確認'); }
         else { score += 2; warnings.push('GビズIDプライムの取得が必要（通常2〜3週間）'); }
         if (s.aiTools.length >= 2) { score += 8; reasons.push('複数プロセスのAI導入で申請額を最大化'); }
+        const ttDigital = toolTypeSummary(s);
+        if (ttDigital.package.length) { score += 10; reasons.unshift('パッケージ・定型業務系ツールと高相性（登録ツール化しやすい）'); }
+        if (ttDigital.custom.length) {
+          score += 4; reasons.push('オーダーメイド系はツール部分・クラウド利用料を分けて計上');
+          if (!ttDigital.package.length) score -= 10;
+          warnings.push('専門実装・オーダーメイド開発費やFDEの準委任コンサル単体は対象外になりやすい。AIツール・クラウド利用料・初期設定等の対象経費と分けて計上してください');
+        }
         const cap = 450;
         const rateMax = isSmallBiz(s) ? 0.8 : 0.5;
         const max = Math.min(s.investment * rateMax, cap);
@@ -180,14 +332,15 @@
       deadline: '令和9年度予算成立後、公募回制（次回日程の記載なし）／第9回は2026年12月24日（木）17:00 締切済み',
       status: '次回公募待ち（予算案）', statusTone: 'plan',
       desc: '人手不足に悩む中小企業が、AI・IoT・ロボット等を活用した専用設備（オーダーメイド設備）やシステム構築を導入する費用を補助。単価50万円（税抜）以上の機械装置・システム構築費が必須です。',
-      example: 'AI搭載の工程自動最適化システム、ICT測量機、ドローン、鉄筋結束ロボット、省力化建機などを導入。測量・出来形管理・運搬の工数を削減。',
+      example: '現場特化のオーダーメイド設備・カスタム自動化（工程自動最適化、検査・品質チェック、鉄骨積算・BIM連携、鉄筋加工・施工自動システム、配送ルート最適化等）や省力化設備・ロボットを導入。測量・出来形管理・運搬・検査・配車の工数を削減。',
       fine: '従業員21人以上は一般事業主行動計画の公表が必要。',
       notes: [
         '令和9年度予算案（2026年12月25日閣議決定）に1,900億円で計上。国会成立前のため、公募時期・要件は変更される場合があります',
         '令和9年度チラシ：補助上限は従業員数に応じて750万〜8,000万円（大幅な賃上げで最大1億円）、補助率は1/2、小規模・再生事業者は2/3（現行制度と同じ）',
         '労働生産性の年平均+4.0%以上、1人当たり給与+3.5%以上の計画が要件（令和8年度公募要領）',
         '事業場内最低賃金を都道府県最低賃金+30円以上に（令和8年度公募要領）',
-        '大幅賃上げ特例で上限が上がる（5人以下1,000万円〜101人以上1億円）'
+        '大幅賃上げ特例で上限が上がる（5人以下1,000万円〜101人以上1億円）',
+        '現場特化のカスタム自動化（検査・品質チェック、鉄骨積算・BIM連携、鉄筋加工・施工自動化、配送ルート最適化など）と相性が良い'
       ],
       evaluate: function (s) {
         const lab = s.themes.includes('labor');
@@ -195,7 +348,9 @@
         if (!lab && !ai) return null;
         let score = 0;
         const reasons = [], warnings = [];
-        if (lab) { score += 40; reasons.push('省力化・ICT投資のテーマに合致'); } else { score += 22; reasons.push('AIツールのうち施工管理・工程最適化と関連'); }
+        if (lab) { score += 40; reasons.push('省力化・ICT投資のテーマに合致'); }
+        else if (toolTypeSummary(s).custom.length) { score += 26; reasons.push('現場特化のAI・システム投資と関連'); }
+        else { score += 12; reasons.push('AIツール導入と関連（汎用パッケージ系は相性が限定的）'); }
         if (isSmallBiz(s)) { score += 20; reasons.push('小規模事業者として補助率2/3'); } else { score += 10; reasons.push('補助率1/2で試算'); }
         if (s.investment >= 500) { score += 16; reasons.push('大型設備投資として上限を活用できる'); }
         else if (s.investment >= 50) { score += 10; reasons.push('単価50万円以上の要件をクリア'); }
@@ -204,6 +359,9 @@
         else if (s.gbiz === 'unknown') { score += 6; reasons.push('GビズIDは取得状況を確認'); }
         else { score += 2; warnings.push('GビズIDプライムの取得が必要（通常2〜3週間）'); }
         if (s.aiTools.includes('site')) { score += 8; reasons.push('AI工程最適化は省力化設備として提案しやすい'); }
+        const ttLabor = toolTypeSummary(s);
+        if (ttLabor.custom.length) { score += 22; reasons.unshift('オーダーメイド・専門実装系のカスタム自動化と高相性（単価50万円以上の設備投資）'); }
+        else if (ttLabor.package.length) { score += 4; warnings.push('定型業務のパッケージ系はAX実装・デジタル化投資補助金の方が相性の良い場合があります'); }
         const rate = isSmallBiz(s) ? 2 / 3 : 0.5;
         const cap = SIZES[s.size].cap;
         const max = Math.min(s.investment * rate, cap);
@@ -213,7 +371,7 @@
       }
     },
     {
-      id: 'training', tier: 'core', order: 3, icon: 'training',
+      id: 'training', tier: 'core', order: 3, icon: 'training', constructionOnly: true,
       name: '人材開発支援助成金（建設労働者技能実習コース）',
       shortName: '人材開発支援助成金',
       authority: '厚生労働省／都道府県労働局',
@@ -232,6 +390,7 @@
         'CCUS技能者情報登録者の賃金助成1.1倍（10,450円/日）は令和9年度まで'
       ],
       evaluate: function (s) {
+        if (!isConstruction(s)) return null;
         const tr = s.themes.includes('training') || s.aiTools.includes('training');
         if (!tr) return null;
         if (s.insurance !== 'yes') return null;
@@ -298,7 +457,14 @@
         const max = Math.max(gyomu, hataraki);
         const min = max * 0.65;
         warnings.push('業務改善助成金は令和9年度予算案（国会成立前）の上限額（90円コース最大660万円ほか）で試算しています');
-        return { applicable: true, score: clamp(Math.round(score), 35, 98), reasons, warnings, min, max };
+        const ev = { applicable: true, score: clamp(Math.round(score), 35, 98), reasons, warnings, min, max };
+        if (!isConstruction(s)) {
+          ev.nameOverride = '業務改善助成金／働き方改革推進支援助成金';
+          ev.taglineOverride = '賃上げとセットで最大660万円（令和9年度案）';
+          ev.descOverride = '事業場内最低賃金の引上げと設備投資をセットで行う業務改善助成金（令和8年度：最大600万円・助成率3/4〜4/5）と、時間外労働の削減・週休二日を進める働き方改革推進支援助成金を組み合わせた支援です。令和9年度予算案では、業務改善助成金の助成率区分を「1,100円未満4/5・1,100円以上3/4」に見直し、90円コースの上限を最大660万円に引き上げ、申請期間を拡大する案が示されています。';
+          ev.exampleOverride = '事業場内最低賃金を90円引き上げ、AIツールと勤怠管理機器を導入。36協定の上限を見直し、4週8休を定着させ、時間外労働を削減する。';
+        }
+        return ev;
       }
     },
     {
@@ -310,8 +476,8 @@
       rateLabel: '40万円/人（重点支援80万円）',
       deadline: '随時（計画書は取組実施日の前日まで）',
       status: '随時受付', statusTone: 'anytime',
-      desc: '有期雇用・パート・派遣の従業員を正規雇用へ転換した場合、または賃金規定を3%以上増額改定した場合に助成。建設業の職人・事務職の正社員化と処遇改善に直結します。',
-      example: '有期雇用の職人3名を正社員化すると40万円×3名（重点支援対象者は80万円×3名）。情報公表加算20万円も。',
+      desc: '有期雇用・パート・派遣の従業員を正規雇用へ転換した場合、または賃金規定を3%以上増額改定した場合に助成。正社員化と処遇改善に直結します。',
+      example: '有期雇用の従業員3名を正社員化すると40万円×3名（重点支援対象者は80万円×3名）。情報公表加算20万円も。',
       fine: 'キャリアアップ計画書を取組実施日の前日までに提出。',
       notes: ['6か月分の賃金支払い後2か月以内に支給申請', '雇用保険適用事業所であることが前提', '情報公表加算20万円（1事業所1回）', '令和9年度予算案 583億円（正社員化コース・賃金規定等改定コース）'],
       evaluate: function (s) {
@@ -331,7 +497,7 @@
       }
     },
     {
-      id: 'ccus', tier: 'support', order: 6, icon: 'ccus',
+      id: 'ccus', tier: 'support', order: 6, icon: 'ccus', constructionOnly: true,
       name: '人材確保等支援助成金（CCUS等活用促進コース）',
       shortName: 'CCUS等活用促進コース',
       authority: '厚生労働省／都道府県労働局',
@@ -344,6 +510,7 @@
       fine: '全技能者の詳細型登録と雇用管理責任者の選任が必要。',
       notes: ['計画届は賃金改定月の6か月前〜2か月前まで', '一事業年度あたり10名・160万円が上限', '昇格評定を受けた技能者1人につき1回', '令和9年度予算案でも継続（中小建設事業主16万円/人年）'],
       evaluate: function (s) {
+        if (!isConstruction(s)) return null;
         if (!s.themes.includes('ccus')) return null;
         if (s.insurance !== 'yes') return null;
         const n = clamp(s.people, 1, 10);
@@ -361,9 +528,9 @@
   ];
 
   const SUPPORT_META = {
-    training: { name: '人材開発支援助成金', desc: 'AI研修・技能実習の経費と賃金の一部を助成。', meta: ['経費75〜45%', '賃金8,550〜9,500円/日', '上限10万円/人'], add: { type: 'tool', value: 'training' }, action: 'AI研修セットを追加して診断' },
-    career: { name: 'キャリアアップ助成金', desc: '有期雇用の職人・事務職の正社員化で40万円/人。', meta: ['40万円/人', '重点支援80万円', '随時'], add: { type: 'theme', value: 'regular' }, action: 'テーマに追加して診断' },
-    ccus: { name: 'CCUS等活用促進コース', desc: 'CCUSのレベル判定と賃上げで16万円/人。', meta: ['16万円/人', '年度上限160万円', '随時'], add: { type: 'theme', value: 'ccus' }, action: 'テーマに追加して診断' }
+    training: { name: '人材開発支援助成金（建設労働者技能実習コース）', desc: '建設業の技能実習・AI研修の経費と賃金の一部を助成（建設業専用）。', meta: ['経費75〜45%', '賃金8,550〜9,500円/日', '上限10万円/人'], add: { type: 'tool', value: 'training' }, action: 'AI研修セットを追加して診断' },
+    career: { name: 'キャリアアップ助成金', desc: '有期雇用の従業員の正社員化で40万円/人。', meta: ['40万円/人', '重点支援80万円', '随時'], add: { type: 'theme', value: 'regular' }, action: 'テーマに追加して診断' },
+    ccus: { name: 'CCUS等活用促進コース', desc: 'CCUSのレベル判定と賃上げで16万円/人（建設業専用）。', meta: ['16万円/人', '年度上限160万円', '随時'], add: { type: 'theme', value: 'ccus' }, action: 'テーマに追加して診断' }
   };
 
   /* ---------- state ---------- */
@@ -440,8 +607,14 @@
     wrap.innerHTML = chips.map(([k, v]) => '<span class="condition-chip"><strong>' + esc(k) + '：</strong>' + esc(v) + '</span>').join('');
   }
 
-  function schemeCard(item) {
+  function schemeCard(item, s) {
     const sc = item.sc, ev = item.ev;
+    const grp = groupOf(s || { industry: 'general' });
+    const name = ev.nameOverride || sc.name;
+    const tagline = ev.taglineOverride || sc.tagline;
+    const desc = ev.descOverride || sc.desc;
+    const example = ev.exampleOverride || sc.example;
+    const fine = ev.fineOverride || sc.fine;
     const warn = ev.warnings.length
       ? '<ul class="scheme-warnings">' + ev.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>'
       : '';
@@ -455,9 +628,9 @@
           '<div class="scheme-title">' +
             '<span class="scheme-icon">' + (ICONS[sc.icon] || '') + '</span>' +
             '<div>' +
-              '<h4>' + esc(sc.name) + '</h4>' +
+              '<h4>' + esc(name) + '</h4>' +
               '<p class="scheme-authority">' + esc(sc.authority) + '</p>' +
-              '<span class="scheme-tagline">' + esc(sc.tagline) + '</span>' +
+              '<span class="scheme-tagline">' + esc(tagline) + '</span>' +
             '</div>' +
           '</div>' +
           '<div>' +
@@ -472,14 +645,14 @@
         '</div>' +
         '<p class="scheme-deadline">' + ICONS.clock + '<span>締切：' + esc(sc.deadline) + '</span></p>' +
         '<div class="scheme-body">' +
-          '<p class="scheme-desc">' + esc(sc.desc) + '</p>' +
-          '<div class="scheme-example"><strong>建設業での活用例</strong><p>' + esc(sc.example) + '</p></div>' +
+          '<p class="scheme-desc">' + esc(desc) + '</p>' +
+          '<div class="scheme-example"><strong>' + esc(grp.exampleLabel) + '</strong><p>' + esc(example) + '</p></div>' +
           warn +
           notesList +
           '<div class="scheme-reasons">' + reasons + '</div>' +
         '</div>' +
         '<div class="scheme-foot">' +
-          '<p class="fine">' + esc(sc.fine) + '</p>' +
+          '<p class="fine">' + esc(fine) + '</p>' +
           '<button type="button" class="btn btn-primary btn-sm" data-draft="' + sc.id + '">この制度でドラフトを作成 →</button>' +
         '</div>' +
       '</article>';
@@ -513,14 +686,42 @@
       '</div>';
   }
 
+  function renderToolFit(s) {
+    const wrap = $('#tool-fit');
+    if (!wrap) return;
+    const tt = toolTypeSummary(s);
+    const rows = [];
+    const makeRow = (typeKey, tools) => {
+      const meta = TOOL_TYPES[typeKey];
+      const names = tools.map(t => t.label).join('・');
+      return '<div class="tool-fit-row">' +
+        '<span class="tool-fit-tag tag-' + typeKey + '">' + esc(meta.badge) + '</span>' +
+        '<span class="tool-fit-tools">' + esc(names) + '</span>' +
+        '<span class="tool-fit-arrow">→</span>' +
+        '<span class="tool-fit-scheme">' + esc(meta.schemeName) + ' と好相性</span>' +
+        '<span class="tool-fit-memo">' + esc(meta.memo) + '</span>' +
+        '</div>';
+    };
+    if (tt.package.length) rows.push(makeRow('package', tt.package));
+    if (tt.custom.length) rows.push(makeRow('custom', tt.custom));
+    if (tt.training.length) rows.push(makeRow('training', tt.training));
+    if (!rows.length) { wrap.hidden = true; wrap.innerHTML = ''; return; }
+    wrap.innerHTML =
+      '<div class="tool-fit-head">選択ツールのタイプと相性の良い補助金</div>' +
+      rows.join('') +
+      '<p class="tool-fit-note">※ パッケージ・定型業務系は「AX実装・デジタル化投資補助金」、オーダーメイド・専門実装系は「中小企業省力化投資補助金（一般型）」と相性が良い整理です。FDEの人月・準委任コンサル単体は補助対象外になりやすいため、ツール・クラウド利用料等の経費と分けて計上し、研修を切り出せば人材開発支援助成金を活用しやすいです。</p>';
+    wrap.hidden = false;
+  }
+
   function renderResults(s) {
     const evaluated = evaluateAll(s);
     const core = evaluated.filter(x => x.sc.tier === 'core' && x.ev && x.ev.applicable)
       .sort((a, b) => b.ev.score - a.ev.score);
+    const con = isConstruction(s);
     const support = ['training', 'career', 'ccus'].map(id => {
       const item = evaluated.find(x => x.sc.id === id);
       return item;
-    }).filter(item => item && !(item.sc.tier === 'core' && item.ev && item.ev.applicable));
+    }).filter(item => item && !(item.sc.tier === 'core' && item.ev && item.ev.applicable) && (con || (item.sc.id !== 'training' && item.sc.id !== 'ccus')));
 
     // summary
     const byId = {};
@@ -551,9 +752,20 @@
     $('#summary-self').textContent = yen(self);
     $('#summary-payback').textContent = payback ? '約' + payback.toFixed(1) + '年' : '—';
     $('#result-count').textContent = String(core.length);
+    renderToolFit(s);
+    const indNote = $('#industry-note');
+    if (indNote) {
+      if (!con) {
+        indNote.textContent = '※ 建設業専用の助成金（人材開発支援助成金 建設労働者技能実習コース・CCUS等活用促進コース）は、建設業を選択した場合に表示されます。人材開発支援助成金には全業種向けの訓練コースもあります（要件は公募要領でご確認ください）。';
+        indNote.hidden = false;
+      } else {
+        indNote.hidden = true;
+        indNote.textContent = '';
+      }
+    }
 
     const list = $('#result-list');
-    list.innerHTML = core.map(schemeCard).join('') ||
+    list.innerHTML = core.map(item => schemeCard(item, s)).join('') ||
       '<div class="support-card" style="grid-column:1/-1"><h4 style="font-size:13px;color:#0f2342">条件に合う制度が見つかりませんでした</h4><p class="support-desc">AIツールを1つ以上選ぶか、テーマを追加して再度診断してください。</p></div>';
 
     const supportList = $('#support-list');
@@ -565,10 +777,13 @@
 
     // default selection for draft
     const coreIds = core.map(x => x.sc.id);
+    state.selectedSchemes = state.selectedSchemes.filter(id => {
+      if (!SCHEMES.some(sc => sc.id === id)) return false;
+      if (!con && (id === 'training' || id === 'ccus')) return false;
+      return true;
+    });
     if (!state.selectedSchemes.length) {
       state.selectedSchemes = coreIds.filter(id => ['digital', 'labor', 'training', 'wage'].includes(id));
-    } else {
-      state.selectedSchemes = state.selectedSchemes.filter(id => SCHEMES.some(sc => sc.id === id));
     }
     renderSchemeSelect();
   }
@@ -606,7 +821,7 @@
     if (!state.selectedSchemes.length) {
       state.selectedSchemes = Object.keys(avail).filter(id => ['digital', 'labor', 'training', 'wage'].includes(id));
     }
-    wrap.innerHTML = SCHEMES.map(sc => {
+    wrap.innerHTML = SCHEMES.filter(sc => isConstruction(s) || !sc.constructionOnly).map(sc => {
       const ev = avail[sc.id];
       const checked = state.selectedSchemes.includes(sc.id) ? ' checked' : '';
       const amount = ev ? manRange(ev.min, ev.max) : '—';
@@ -628,10 +843,7 @@
 
   function planTitle(s) {
     const parts = [];
-    if (s.aiTools.includes('estimate')) parts.push('見積・積算');
-    if (s.aiTools.includes('site')) parts.push('施工管理');
-    if (s.aiTools.includes('ocr')) parts.push('書類作成');
-    if (s.aiTools.includes('office')) parts.push('問い合わせ対応');
+    s.aiTools.forEach(id => { const t = toolById(id); if (t && t.short) parts.push(t.short); });
     const t = parts.length ? parts.slice(0, 2).join('・') : '業務';
     return 'AIツール導入による' + t + '業務の生産性向上・働き方改革計画';
   }
@@ -658,6 +870,7 @@
     const toolLabels = selectedToolLabels(s);
     const toolPhrase = toolLabels.length ? toolLabels.join('、') : 'AIツール';
     const company = s.company || '当社';
+    const grp = groupOf(s);
 
     const title = planTitle(s);
     const meta = [
@@ -677,7 +890,7 @@
     blocks.push({ type: 'section', text: '1. 事業計画名・申請概要' });
     blocks.push({
       type: 'p',
-      text: '本計画は、' + company + 'が、' + toolPhrase + 'を導入し、見積・積算、施工管理、書類作成といった業務の生産性を高めることで、時間外労働の削減と賃上げ原資の創出を図るものです。対象となる制度は' + schemes.map(sc => '「' + sc.shortName + '」').join('、') + 'で、申請予定額は' + (realMax > 0 ? manRange(realMin, realMax) : '—') + '（同一経費の重複を除く同時活用の目安）を見込みます。'
+      text: '本計画は、' + company + 'が、' + toolPhrase + 'を導入し、' + grp.work + 'といった業務の生産性を高めることで、時間外労働の削減と賃上げ原資の創出を図るものです。対象となる制度は' + schemes.map(sc => '「' + sc.shortName + '」').join('、') + 'で、申請予定額は' + (realMax > 0 ? manRange(realMin, realMax) : '—') + '（同一経費の重複を除く同時活用の目安）を見込みます。'
     });
     blocks.push({ type: 'note', text: '※ 本ドラフトは公的な制度情報と入力条件に基づく下書きです。申請時は各制度の公募要領・様式に合わせて加筆・修正してください。' });
     blocks.push({ type: 'h4', text: '（1）対象制度と想定受給額' });
@@ -699,25 +912,25 @@
     blocks.push({ type: 'section', text: '2. 現状の課題と導入・実施の目的' });
     blocks.push({
       type: 'p',
-      text: '建設業では2024年4月から時間外労働の上限規制が適用され、原則として月45時間・年360時間を超える時間外労働ができなくなりました。加えて、職人の高齢化と担い手不足、資材価格・労務単価の上昇、週休二日制への対応により、従来の人手と長時間労働に依存した施工体制の維持は難しくなっています。'
+      text: grp.issueLead
     });
     let issueText = '';
     if (extra.issues) {
       issueText = extra.issues.replace(/\s+$/, '');
       if (!/[。．.]$/.test(issueText)) issueText += '。';
-      blocks.push({ type: 'p', text: '当社では、' + issueText + 'こうした業務の属人化と人手不足が、受注機会の損失と現場監督・事務職員の長時間労働を招いています。' });
+      blocks.push({ type: 'p', text: '当社では、' + issueText + 'こうした業務の属人化と人手不足が、受注機会の損失と従業員の長時間労働を招いています。' });
     } else {
       const issues = s.aiTools.map(id => (AI_TOOLS.find(t => t.id === id) || {}).issue).filter(Boolean);
-      const issueBody = issues.length ? issues.join('また、') : '見積・積算、施工管理、書類作成が特定の担当者に依存し、繁忙期の長時間労働と受注機会の損失が課題となっています。';
-      blocks.push({ type: 'p', text: '当社では、' + issueBody + '業務の属人化と人手不足が、受注機会の損失と現場監督・事務職員の長時間労働を招いています。' });
+      const issueBody = issues.length ? issues.join('また、') : grp.work + 'が特定の担当者に依存し、繁忙期の長時間労働と受注機会の損失が課題となっています。';
+      blocks.push({ type: 'p', text: '当社では、' + issueBody + '業務の属人化と人手不足が、受注機会の損失と従業員の長時間労働を招いています。' });
     }
     blocks.push({
       type: 'p',
-      text: '本計画は、' + toolPhrase + 'を導入し、見積・積算、施工管理、書類作成といった業務の生産性を高めることで、時間外労働の削減と賃上げ原資の創出を図るものです。' +
+      text: '本計画は、' + toolPhrase + 'を導入し、' + grp.work + 'といった業務の生産性を高めることで、時間外労働の削減と賃上げ原資の創出を図るものです。' +
         (extra.effects
           ? '導入により、' + extra.effects.replace(/[。．.]$/, '') + 'ことを目指します。'
-          : '導入により、定型的な事務作業を削減し、現場監督が施工管理に集中できる環境をつくります。') +
-        'あわせて、2024年問題への対応と、地域の建設業を支える持続可能な経営基盤の構築を目的とします。'
+          : '導入により、定型的な事務作業を削減し、従業員が本来の業務に集中できる環境をつくります。') +
+        'あわせて、' + grp.closing
     });
 
     /* 3 */
@@ -726,12 +939,12 @@
     blocks.push({ type: 'h4', text: '（1）導入するAIツール' });
     const toolBullets = s.aiTools.map(id => (AI_TOOLS.find(t => t.id === id) || {}).bullet).filter(Boolean);
     if (extra.content) toolBullets.push('導入予定：' + extra.content.replace(/\s+$/, '') + '。');
-    if (!toolBullets.length) toolBullets.push('AI見積・積算、施工管理、書類作成を支援するAIツールを導入する。');
+    if (!toolBullets.length) toolBullets.push(grp.work + 'を支援するAIツールを導入する。');
     blocks.push({ type: 'ul', items: toolBullets });
 
     schemes.forEach((sc, i) => {
       blocks.push({ type: 'h4', text: '（' + (i + 2) + '）' + sc.shortName + 'に基づく取組' });
-      blocks.push({ type: 'ul', items: SCHEME_BULLETS[sc.id] || [] });
+      blocks.push({ type: 'ul', items: schemeBullets(sc.id, s) });
     });
 
     /* 4 */
@@ -743,13 +956,13 @@
     const hasLabor = ids.includes('labor');
     const rows = [
       ['AIツール導入額', yen(s.investment), '入力条件'],
-      ['対象従業員数', n + '名', '現場監督・事務・職人'],
+      ['対象従業員数', n + '名', grp.workers],
       ['年間削減時間（試算）', annualHours.toLocaleString('ja-JP') + '時間', '1人あたり月' + h + '時間 × 12か月'],
       ['削減効果（人件費換算）', yen(annualHours * 2800 / 10000), '時間単価2,800円で試算'],
       ['投資回収期間（試算）', payback ? '約' + payback.toFixed(1) + '年' : '—', '削減効果のみで単純計算'],
       ['労働生産性', '年平均+4.0%以上', hasLabor ? '省力化投資補助金の要件' : '目標値'],
       ['1人当たり給与', '年平均+3.5%以上', hasLabor ? '省力化投資補助金の要件' : '目標値'],
-      ['時間外労働', '月45時間以下', '2024年問題の上限規制に対応'],
+      ['時間外労働', '月45時間以下', grp.overtimeNote],
       ['休日', '4週8休', '週休二日制の定着'],
       ['申請予定額', realMax > 0 ? manRange(realMin, realMax) : '—', '同時活用の目安（重複除く）']
     ];
@@ -818,6 +1031,11 @@
     if (ids.includes('digital')) notes.push('AX実装・デジタル化投資補助金（令和9年度予算案・旧：デジタル化・AI導入補助金）は国会成立前の予算案です。金額・要件は公募要領の公表後に確定します。現行「デジタル化・AI導入補助金2026」の8次締切は2027年1月7日（木）17:00です。');
     if (ids.includes('labor')) notes.push('省力化投資補助金は、労働生産性+4.0%/年、1人当たり給与+3.5%/年、事業場内最低賃金+30円以上の計画が要件です（令和8年度公募要領）。未達の場合は返還を求められることがあります。令和9年度予算案では1,900億円で、公募は回制・次回日程は未公表です。');
     if (ids.includes('wage')) notes.push('業務改善助成金・働き方改革推進支援助成金の令和8年度申請は2026年11月30日で終了しました。令和9年度は予算案ベースで、業務改善助成金は2027年9月1日受付開始・90円コース上限最大660万円・助成率区分1,100円未満4/5／1,100円以上3/4に見直し予定です（国会成立前・交付要綱待ち）。');
+    if (ids.includes('digital') || ids.includes('labor')) {
+      notes.push('FDE（Forward Deployed Engineer）による支援は、AIツール・クラウド利用料・初期設定等の対象経費と分けて整理してください。人月・準委任コンサルティング単体は補助対象外になりやすい点に注意が必要です。');
+      notes.push('研修を切り出して人材開発支援助成金とセットで申請する場合は、訓練計画届の提出時期（実施日の1週間前まで）と有給での受講を確認してください。');
+    }
+    if (!isConstruction(s)) notes.push('本計画は' + grp.label + '向けの記載で作成しています。建設業専用の助成金（人材開発支援助成金 建設労働者技能実習コース・CCUS等活用促進コース）は対象外のため、対象制度に含めていません。');
     blocks.push({ type: 'ul', items: notes });
 
     /* plain text */
@@ -841,39 +1059,43 @@
     return { title, subtitle: '助成金・補助金 申請用 事業計画書（ドラフト）', meta, blocks, plain };
   }
 
-  const SCHEME_BULLETS = {
-    digital: [
-      'AIツールを導入し、見積・積算、施工管理、原価管理、日報・写真整理を一体的にデジタル化する。',
-      'クラウド利用料（最大2年分）を含め、現場監督・事務職員が同一データをリアルタイムに共有できる環境を整備する。',
+  function schemeBullets(id, s) {
+    const grp = groupOf(s);
+    const w = grp.work;
+    if (id === 'digital') return [
+      'AIツールを導入し、' + w + 'などの業務を一体的にデジタル化する。',
+      'クラウド利用料（最大2年分）を含め、従業員が同一データをリアルタイムに共有できる環境を整備する。',
       'IT導入支援事業者と共同で申請し、導入コンサルティングおよび操作研修を実施して、全対象者が日常業務で使いこなせる状態にする。',
-      'SECURITY ACTION（★一つ星以上）を宣言し、アクセス権限管理とバックアップを整備する。'
-    ],
-    labor: [
-      'AI搭載の工程自動最適化システム、ICT測量機、ドローン等のうち、自社の業務に必要な設備を導入する。',
-      '単価50万円（税抜）以上の設備投資とし、導入前後の作業時間を比較して省力化指数を算出する。',
+      'SECURITY ACTION（★一つ星以上）を宣言し、アクセス権限管理とバックアップを整備する。',
+      'FDE（Forward Deployed Engineer）による支援は、AIツール・クラウド利用料・初期設定等の対象経費と分けて整理し、人月・準委任コンサル単体は補助対象外になりやすい点に留意する。'
+    ];
+    if (id === 'labor') return [
+      '現場特化のオーダーメイド設備・システム（検査・品質チェック自動化、鉄骨積算・BIM連携、鉄筋加工・施工自動化、配送ルート最適化など）のうち、自社の業務に必要なものを導入する。',
+      '単価50万円（税抜）以上の設備・システム投資とし、導入前後の作業時間を比較して省力化指数を算出する。',
       '投資回収期間を3年以内とする事業計画を策定し、労働生産性の年平均4.0%以上向上を目指す。'
-    ],
-    training: [
+    ];
+    if (id === 'training') return [
       'AIツールの操作研修、職長・安全衛生責任者教育、技能検定の事前講習などを、業務命令により有給で受講させる。',
       '訓練計画届を実施日の1週間前まで（登録教習機関の場合は不要）に提出し、受講後2か月以内に支給申請する。',
       '研修修了後は、資格手当・技能手当の支給により、学びが処遇に反映される仕組みを整える。'
-    ],
-    career: [
-      '有期雇用の職人・事務職員を正規雇用へ転換し、雇用の安定と責任ある施工体制を構築する。',
+    ];
+    if (id === 'career') return [
+      '有期雇用の従業員を正規雇用へ転換し、雇用の安定と責任ある体制を構築する。',
       '賃金規定を3%以上増額改定し、成果と技能に応じた処遇を明確化する。',
       '正社員転換制度の概要・実績を自社サイト等で公表し、採用競争力を高める。'
-    ],
-    ccus: [
+    ];
+    if (id === 'ccus') return [
       '雇用する全ての建設技能者のCCUS技能者登録（詳細型）を完了する。',
       'レベル判定の昇格評定を受けた技能者の賃金を5%以上増額し、給与規程・賃金テーブルに明記する。',
       '計画届を賃金改定月の6か月前から2か月前までに提出する。'
-    ],
-    wage: [
+    ];
+    if (id === 'wage') return [
       '事業場内最低賃金を50円以上引き上げ（50円・70円・90円コース）、AIツール導入と一体で生産性向上を図る。',
       '36協定の時間外・休日労働時間の上限を引き下げ、4週8休（週休二日）の定着を進める。',
       '勤怠管理・労務管理ソフトを導入し、労働時間の見える化と業務の平準化を図る。'
-    ]
-  };
+    ];
+    return [];
+  }
 
   /* ---------- draft HTML ---------- */
   function blocksToHtml(doc) {
@@ -978,16 +1200,17 @@
     const base = (val('api-base').trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
     const model = val('api-model').trim() || 'gpt-4o-mini';
     const schemeNames = ids.map(id => { const sc = SCHEMES.find(x => x.id === id); return sc ? sc.shortName : id; }).join('、');
+    const grp = groupOf(s);
     const userPrompt =
-      '以下は建設会社の助成金申請用に作成した事業計画書の下書きです。これを、建設業の経営者・審査担当者に伝わる説得力のある日本語の事業計画書に書き直してください。\n\n' +
+      '以下は' + grp.label + 'の助成金申請用に作成した事業計画書の下書きです。これを、' + grp.label + 'の経営者・審査担当者に伝わる説得力のある日本語の事業計画書に書き直してください。\n\n' +
       '【厳守事項】\n' +
       '・会社名、制度名、金額、締切、補助率、人数などの事実と数値は変更しない。新しい数値や制度を作らない。\n' +
       '・見出し構成（1〜6）は維持し、各見出しは「■」で始める。\n' +
       '・本文は1800〜2600字程度。誇張表現や断定的な採択保証は避ける。\n' +
-      '・2024年問題、人手不足、原価高騰、週休二日、賃上げの文脈を自然に織り込む。\n' +
+      '・' + grp.promptContext + 'の文脈を自然に織り込む。\n' +
       '・箇条書きは「・」を使う。\n\n' +
       '【会社情報】\n' +
-      '会社名：' + (s.company || '（未記入）') + '\n業種：' + INDUSTRIES[s.industry] + '\n従業員数：' + SIZES[s.size].label + '\n資本金：' + (s.capital === 'yes' ? '3億円以下' : '3億円超') + '\n導入AIツール：' + selectedToolLabels(s).join('、') + '\n導入費用：' + s.investment + '万円\n対象人数：' + s.people + '人\n対象制度：' + schemeNames + '\n\n' +
+      '会社名：' + (s.company || '（未記入）') + '\n業種：' + INDUSTRIES[s.industry] + '（' + grp.label + '）\n従業員数：' + SIZES[s.size].label + '\n資本金：' + (s.capital === 'yes' ? '3億円以下' : '3億円超') + '\n導入AIツール：' + selectedToolLabels(s).join('、') + '\n導入費用：' + s.investment + '万円\n対象人数：' + s.people + '人\n対象制度：' + schemeNames + '\n\n' +
       '【現場の課題】\n' + (extra.issues || '（下書き参照）') + '\n\n' +
       '【期待する効果】\n' + (extra.effects || '（下書き参照）') + '\n\n' +
       '【下書き】\n' + doc.plain;
@@ -1000,7 +1223,7 @@
         temperature: 0.55,
         max_tokens: 3200,
         messages: [
-          { role: 'system', content: 'あなたは建設業の助成金申請に詳しい中小企業診断士です。事実に基づき、申請書として読みやすい日本語で文章を整えます。' },
+          { role: 'system', content: 'あなたは' + grp.label + 'の助成金申請に詳しい中小企業診断士です。事実に基づき、申請書として読みやすい日本語で文章を整えます。' },
           { role: 'user', content: userPrompt }
         ]
       })
@@ -1081,7 +1304,7 @@
     const text = currentPlain();
     if (!text) return;
     const src = state.lastInput || readState();
-    const company = (src.company || '').trim() || '建設会社';
+    const company = (src.company || '').trim() || '会社';
     const d = new Date();
     const stamp = '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
     const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
@@ -1212,13 +1435,31 @@
     $('#reset-form').addEventListener('click', function () {
       setTimeout(function () {
         $('#cost-presets button[data-cost="500"]').classList.add('is-active');
+        updateIndustryUI();
       }, 0);
     });
+
+    const industrySel = $('#industry');
+    if (industrySel) industrySel.addEventListener('change', updateIndustryUI);
+  }
+
+  /* ---------- industry-dependent UI ---------- */
+  function updateIndustryUI() {
+    const ind = val('industry') || 'general';
+    const grp = INDUSTRY_GROUPS[industryGroup(ind)] || INDUSTRY_GROUPS.other;
+    const hint = $('#capital-hint');
+    if (hint) hint.textContent = grp.capitalHint;
+    const con = industryGroup(ind) === 'construction';
+    $$('[data-construction-only]').forEach(el => { el.hidden = !con; });
+    if (!con) {
+      $$('input[name="theme"][value="ccus"]').forEach(cb => { cb.checked = false; });
+    }
   }
 
   /* ---------- init ---------- */
   function init() {
     bindEvents();
+    updateIndustryUI();
     renderSchemeSelect();
     // ensure preset active matches initial value
     const v = val('investment');
